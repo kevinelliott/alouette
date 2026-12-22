@@ -545,7 +545,7 @@ impl Imap {
         let mut all = Vec::new();
         loop {
             let mut line = Vec::new();
-            let n = self.io.read_until(b'\n', &mut line).await?;
+            let n = (&mut self.io).take((1 << 20) + 1).read_until(b'\n', &mut line).await?;
             if n == 0 {
                 return Err(Error::Bye("the server closed the connection".into()));
             }

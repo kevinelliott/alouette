@@ -320,7 +320,7 @@ impl Nntp {
         let mut out = Vec::new();
         loop {
             let mut line = Vec::new();
-            if self.io.read_until(b'\n', &mut line).await? == 0 {
+            if (&mut self.io).take(MAX_BLOCK as u64 + 1).read_until(b'\n', &mut line).await? == 0 {
                 return Err(Error::Protocol("the connection closed in the middle of a reply".into()));
             }
             let body = line.strip_suffix(b"\n").unwrap_or(&line);

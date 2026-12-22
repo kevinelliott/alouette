@@ -246,7 +246,11 @@ pub async fn wait_for_code(l: &tokio::net::TcpListener, state: &str) -> crate::R
     loop {
         let (mut s, _) = l.accept().await.map_err(|e| e.to_string())?;
         let mut buf = vec![0u8; 8192];
-        let n = s.read(&mut buf).await.unwrap_or(0);
+        // A connection that never speaks must not hold up the real redirect.
+        let n = match tokio::time::timeout(std::time::Duration::from_secs(5), s.read(&mut buf)).await {
+            Ok(Ok(n)) => n,
+            _ => continue,
+        };
         let req = String::from_utf8_lossy(&buf[..n]);
         let target = req.split_whitespace().nth(1).unwrap_or("/");
         let q = url::Url::parse(&format!("http://x{target}"))
@@ -257,7 +261,9 @@ pub async fn wait_for_code(l: &tokio::net::TcpListener, state: &str) -> crate::R
             (Some(c), Some(st), _) if st == state => {
                 ("Signed in. You can close this tab and go back to Alouette.", Some(Ok(c)))
             }
-            (_, _, Some(e)) => ("Sign-in was cancelled. You can close this tab.", Some(Err(e))),
+            // Only the browser that went through our sign-in page knows the state, so nothing
+            // else on this machine can cancel the sign-in.
+            (_, Some(st), Some(e)) if st == state => ("Sign-in was cancelled. You can close this tab.", Some(Err(e))),
             _ => ("Waiting for sign-in…", None),
         };
         let page = format!(

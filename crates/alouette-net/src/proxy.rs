@@ -121,11 +121,11 @@ pub async fn http_connect<S: AsyncRead + AsyncWrite + Unpin>(
     // Read the status line and headers one byte at a time so nothing past them is consumed.
     let mut reader = BufReader::with_capacity(1, s);
     let mut status = String::new();
-    reader.read_line(&mut status).await?;
+    (&mut reader).take(8192).read_line(&mut status).await?;
     let code = status.split_whitespace().nth(1).and_then(|c| c.parse::<u16>().ok());
-    loop {
+    for _ in 0..256 {
         let mut line = String::new();
-        if reader.read_line(&mut line).await? == 0 || line == "\r\n" || line == "\n" {
+        if (&mut reader).take(8192).read_line(&mut line).await? == 0 || line == "\r\n" || line == "\n" {
             break;
         }
     }

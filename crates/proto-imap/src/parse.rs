@@ -48,7 +48,7 @@ impl Value {
 
 /// Tokenize one response (literals already inline, as `{n}\r\n` followed by n bytes).
 pub fn tokens(b: &[u8]) -> Result<Vec<Value>, String> {
-    let mut p = P { b, i: 0 };
+    let mut p = P { b, i: 0, depth: 0 };
     let mut out = vec![];
     loop {
         p.skip_sp();
@@ -62,7 +62,12 @@ pub fn tokens(b: &[u8]) -> Result<Vec<Value>, String> {
 struct P<'a> {
     b: &'a [u8],
     i: usize,
+    /// How many lists deep we are; capped so a hostile `((((…` cannot overflow the stack.
+    depth: usize,
 }
+
+/// Real responses nest a handful deep (BODYSTRUCTURE is the worst); this is generous.
+const MAX_NESTING: usize = 64;
 
 impl P<'_> {
     fn skip_sp(&mut self) {
@@ -77,6 +82,10 @@ impl P<'_> {
             None => Err("response ended early".into()),
             Some(b'(') => {
                 self.i += 1;
+                self.depth += 1;
+                if self.depth > MAX_NESTING {
+                    return Err("lists nested too deeply".into());
+                }
                 let mut l = vec![];
                 loop {
                     self.skip_sp();
@@ -84,6 +93,7 @@ impl P<'_> {
                         None => return Err("unclosed (".into()),
                         Some(b')') => {
                             self.i += 1;
+                            self.depth -= 1;
                             return Ok(Value::List(l));
                         }
                         Some(b'\r' | b'\n') => return Err("unclosed (".into()),
@@ -116,11 +126,9 @@ impl P<'_> {
                     .and_then(|s| s.trim_end_matches('+').parse().ok())
                     .ok_or("bad literal length")?;
                 let start = end + 3; // }\r\n
-                if start + n > b.len() {
-                    return Err("literal ran past the response".into());
-                }
-                self.i = start + n;
-                Ok(Value::Str(b[start..start + n].to_vec()))
+                let stop = start.checked_add(n).filter(|&s| s <= b.len()).ok_or("literal ran past the response")?;
+                self.i = stop;
+                Ok(Value::Str(b[start..stop].to_vec()))
             }
             Some(_) => {
                 // An atom; brackets nest, so BODY[HEADER.FIELDS (FROM TO)] stays one atom.
@@ -134,6 +142,11 @@ impl P<'_> {
                         _ => {}
                     }
                     self.i += 1;
+                }
+                if self.i == start {
+                    // A stray `)` where a value belongs. Without this the caller would
+                    // loop forever on the same byte.
+                    return Err(format!("unexpected {:?}", b[start] as char));
                 }
                 let a = String::from_utf8_lossy(&b[start..self.i]).into_owned();
                 if a.eq_ignore_ascii_case("NIL") {
@@ -229,6 +242,16 @@ pub fn encode_mutf7(s: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    use super::tokens;
+
+    #[test]
+    fn hostile_input_is_an_error_not_a_hang() {
+        // A stray `)` used to make the tokenizer loop forever on the same byte.
+        assert!(tokens(b"* OK )\r\n").is_err());
+        assert!(tokens(&b"(".repeat(100_000)).is_err());
+        assert!(tokens(b"* 1 FETCH (BODY[] {18446744073709551615}\r\nx)").is_err());
+    }
+
     use super::*;
 
     #[test]

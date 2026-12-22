@@ -123,7 +123,8 @@ impl TermWindow {
                 style = style.add_modifier(m);
                 if let Some(b) = buf.cell_mut(pos) {
                     let s = cell.contents();
-                    b.set_symbol(if s.is_empty() { " " } else { s });
+                    // A cell never carries control characters through to the real terminal.
+                    b.set_symbol(if s.is_empty() || s.contains(char::is_control) { " " } else { s });
                     b.set_style(style);
                 }
                 c += 1;

@@ -6,7 +6,7 @@
 use std::future::Future;
 use std::pin::Pin;
 
-use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader};
+use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, BufReader};
 
 pub trait Io: AsyncRead + AsyncWrite + Unpin + Send {}
 impl<T: AsyncRead + AsyncWrite + Unpin + Send> Io for T {}
@@ -245,7 +245,7 @@ impl Ftp {
 
     async fn read_reply(&mut self) -> Result<Reply> {
         let mut first = String::new();
-        if self.ctrl.read_line(&mut first).await? == 0 {
+        if (&mut self.ctrl).take(64 * 1024).read_line(&mut first).await? == 0 {
             return Err(Error::Protocol("the server closed the connection".into()));
         }
         let code: u16 =
@@ -255,7 +255,7 @@ impl Ftp {
             let end = format!("{code} ");
             for _ in 0..10_000 {
                 let mut line = String::new();
-                if self.ctrl.read_line(&mut line).await? == 0 {
+                if (&mut self.ctrl).take(64 * 1024).read_line(&mut line).await? == 0 {
                     break;
                 }
                 if line.starts_with(&end) {

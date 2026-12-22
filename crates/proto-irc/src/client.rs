@@ -5,7 +5,7 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader};
+use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, BufReader};
 use tokio::sync::mpsc;
 use tokio::time::Instant;
 
@@ -18,6 +18,9 @@ pub enum Command {
 }
 
 /// Read a line as UTF-8, or as Latin-1 when it isn't (old clients and servers).
+/// IRC allows 8 KB of tags plus 512 bytes of message; anything longer is hostile.
+const MAX_LINE: usize = 16 * 1024;
+
 pub fn decode(b: &[u8]) -> String {
     match std::str::from_utf8(b) {
         Ok(s) => s.to_string(),
@@ -80,16 +83,25 @@ where
         let next_write = if queue.is_empty() { Duration::from_secs(3600) } else { Duration::from_millis(100) };
         let idle = last_read.elapsed();
         let keepalive = Duration::from_secs(if pinged { 180 } else { 120 }).saturating_sub(idle);
-        buf.clear();
+        if buf.len() >= MAX_LINE {
+            return Err("The server sent a line over 16 KB".into());
+        }
+        // `buf` is only cleared once a whole line is in: when another branch wins the
+        // select, the part of a line read so far must not be lost.
+        let mut limited = (&mut r).take((MAX_LINE - buf.len()) as u64);
         tokio::select! {
-            n = r.read_until(b'\n', &mut buf) => {
+            n = limited.read_until(b'\n', &mut buf) => {
                 let n = n.map_err(|e| e.to_string())?;
                 if n == 0 {
                     return if quitting { Ok(()) } else { Err("The server closed the connection".into()) };
                 }
+                if buf.last() != Some(&b'\n') {
+                    continue;
+                }
                 last_read = Instant::now();
                 pinged = false;
                 let line = decode(&buf);
+                buf.clear();
                 let Some(m) = Message::parse(&line) else { continue };
                 let out = session.lock().map_err(|e| e.to_string())?.handle(&m);
                 queue.extend(out.send);
@@ -111,7 +123,7 @@ where
                     let _ = tokio::time::timeout(Duration::from_secs(2), async {
                         loop {
                             buf.clear();
-                            if r.read_until(b'\n', &mut buf).await.map(|n| n == 0).unwrap_or(true) {
+                            if (&mut r).take(MAX_LINE as u64).read_until(b'\n', &mut buf).await.map(|n| n == 0).unwrap_or(true) {
                                 break;
                             }
                         }

@@ -16,6 +16,16 @@ proto-gemini = { path = "../crates/proto-gemini" }
 proto-finger = { path = "../crates/proto-finger" }
 proto-whois = { path = "../crates/proto-whois" }
 alouette-lookup = { path = "../crates/alouette-lookup" }
+proto-imap = { path = "../crates/proto-imap" }
+proto-irc = { path = "../crates/proto-irc" }
+proto-nntp = { path = "../crates/proto-nntp" }
+proto-ftp = { path = "../crates/proto-ftp" }
+proto-telnet = { path = "../crates/proto-telnet" }
+alouette-html = { path = "../crates/alouette-html" }
+alouette-feeds = { path = "../crates/alouette-feeds" }
+alouette-mail = { path = "../crates/alouette-mail" }
+alouette-pim = { path = "../crates/alouette-pim" }
+alouette-serve = { path = "../crates/alouette-serve" }
 
 # Keep this out of the main workspace.
 [workspace]
@@ -59,5 +69,71 @@ doc = false
 [[bin]]
 name = "inquire_query"
 path = "fuzz_targets/inquire_query.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "imap_response"
+path = "fuzz_targets/imap_response.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "irc_message"
+path = "fuzz_targets/irc_message.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "nntp_overview"
+path = "fuzz_targets/nntp_overview.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "ftp_listing"
+path = "fuzz_targets/ftp_listing.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "telnet_stream"
+path = "fuzz_targets/telnet_stream.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "html_page"
+path = "fuzz_targets/html_page.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "feed"
+path = "fuzz_targets/feed.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "mime_message"
+path = "fuzz_targets/mime_message.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "icalendar"
+path = "fuzz_targets/icalendar.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "vcard"
+path = "fuzz_targets/vcard.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "serve_input"
+path = "fuzz_targets/serve_input.rs"
 test = false
 doc = false

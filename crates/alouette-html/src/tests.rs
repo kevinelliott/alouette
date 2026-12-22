@@ -178,3 +178,19 @@ fn script_only_pages_are_flagged() {
     let p = Page::parse("<noscript><p>Please enable JavaScript.</p></noscript><script></script>", "about:blank");
     assert_eq!(p.plain_text(), "Please enable JavaScript.");
 }
+
+#[test]
+fn deep_nesting_keeps_its_text_without_overflowing() {
+    let html = format!("{}deep text{}", "<div><span>".repeat(20_000), "</span></div>".repeat(20_000));
+    let p = std::thread::Builder::new()
+        .stack_size(1 << 20)
+        .spawn(move || {
+            let p = Page::parse(&html, "https://example.org/");
+            let r = Page::parse_reader(&html, "https://example.org/");
+            (texts(&p, 80), texts(&r, 80))
+        })
+        .unwrap()
+        .join()
+        .unwrap();
+    assert!(p.0.iter().any(|l| l.contains("deep text")), "{:?}", p.0);
+}

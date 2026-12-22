@@ -117,7 +117,7 @@ fn parse_date(s: &str) -> Option<Date> {
     if s.len() < 8 {
         return None;
     }
-    Date::new(s[0..4].parse().ok()?, s[4..6].parse().ok()?, s[6..8].parse().ok()?).ok()
+    Date::new(s.get(0..4)?.parse().ok()?, s.get(4..6)?.parse().ok()?, s.get(6..8)?.parse().ok()?).ok()
 }
 
 /// `20260105T090000` (and `Z`): the civil time, and whether it was UTC.
@@ -130,7 +130,9 @@ pub fn parse_datetime(s: &str) -> Option<(DateTime, bool)> {
     let h: i8 = t.get(0..2)?.parse().ok()?;
     let m: i8 = t.get(2..4)?.parse().ok()?;
     let sec: i8 = t.get(4..6).unwrap_or("00").parse().ok()?;
-    Some((d.at(h, m, sec.min(59), 0), utc))
+    // `Date::at` panics on an out-of-range hour, so build it fallibly.
+    let time = jiff::civil::Time::new(h, m, sec.min(59), 0).ok()?;
+    Some((d.to_datetime(time), utc))
 }
 
 impl When {
@@ -208,7 +210,10 @@ pub struct Person {
 impl Person {
     fn parse(p: &Prop) -> Person {
         let v = p.value.trim();
-        let email = if v.len() >= 7 && v[..7].eq_ignore_ascii_case("mailto:") { &v[7..] } else { v };
+        let email = match v.get(..7) {
+            Some(p) if p.eq_ignore_ascii_case("mailto:") => &v[7..],
+            _ => v,
+        };
         Person {
             email: email.to_string(),
             name: p.param("CN").map(str::to_string).filter(|s| !s.is_empty()),

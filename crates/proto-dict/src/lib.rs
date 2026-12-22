@@ -1,6 +1,6 @@
 //! DICT (RFC 2229): look words up in dictionaries such as those at dict.org.
 
-use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader};
+use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, BufReader};
 
 pub const PORT: u16 = 2628;
 pub const DEFAULT_SERVER: &str = "dict.org";
@@ -76,7 +76,8 @@ pub async fn define<S: AsyncRead + AsyncWrite + Unpin>(
 
 async fn line<R: AsyncBufReadExt + Unpin>(r: &mut R) -> Result<String, Error> {
     let mut s = String::new();
-    if r.read_line(&mut s).await? == 0 {
+    // A definition line is short; a server that never sends a newline must not fill memory.
+    if (&mut *r).take(64 * 1024).read_line(&mut s).await? == 0 {
         return Err(Error::Closed);
     }
     Ok(s.trim_end_matches(['\r', '\n']).to_string())

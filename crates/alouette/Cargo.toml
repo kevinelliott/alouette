@@ -51,3 +51,18 @@ insta.workspace = true
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std"] }
 tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs"] }
+# Parser smoke tests (tests/parser_smoke.rs) feed these crates hostile input.
+alouette-feeds.workspace = true
+alouette-html.workspace = true
+alouette-mail.workspace = true
+alouette-pim.workspace = true
+proto-ftp.workspace = true
+proto-gemini.workspace = true
+proto-gopher.workspace = true
+proto-imap.workspace = true
+proto-irc.workspace = true
+proto-nntp.workspace = true
+proto-telnet.workspace = true
+proto-whois.workspace = true
+url.workspace = true
+jiff = "0.2"

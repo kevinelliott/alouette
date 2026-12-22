@@ -15,7 +15,130 @@ pub(crate) fn parse_dom(html: &str) -> RcDom {
         tree_builder: TreeBuilderOpts { scripting_enabled: false, ..Default::default() },
         ..Default::default()
     };
-    parse_document(RcDom::default(), opts).one(html)
+    let html = cap_nesting(html);
+    let dom = parse_document(RcDom::default(), opts).one(&*html);
+    flatten_deep(&dom.document);
+    dom
+}
+
+/// html5ever's tree builder scans its stack of open elements for every tag, so its time
+/// grows with the square of the nesting depth: 20 000 nested `<div><span>` take seconds.
+/// Before parsing, drop start tags (and the matching end tags) past this depth. The scan
+/// is approximate, so the limit sits far above any real page.
+const MAX_SOURCE_DEPTH: usize = 512;
+
+fn cap_nesting(html: &str) -> std::borrow::Cow<'_, str> {
+    const VOID: &[&str] = &[
+        "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr",
+        "!doctype",
+    ];
+    let b = html.as_bytes();
+    let (mut depth, mut skipped) = (0usize, 0usize);
+    let mut out: Option<String> = None;
+    let mut copied = 0; // bytes of `html` already accounted for in `out`
+    let mut i = 0;
+    while let Some(off) = b[i..].iter().position(|&c| c == b'<') {
+        let start = i + off;
+        let rest = &html[start..];
+        // Skip what can hold a literal `<`: comments, scripts and styles.
+        let skip_to = |pat: &str| rest.find(pat).map_or(b.len(), |e| start + e + pat.len());
+        if rest.starts_with("<!--") {
+            i = skip_to("-->");
+            continue;
+        }
+        let Some(gt) = rest.find('>') else { break };
+        let tag = &rest[1..gt];
+        let close = tag.starts_with('/');
+        let name: String = tag
+            .trim_start_matches('/')
+            .chars()
+            .take_while(|c| c.is_ascii_alphanumeric() || *c == '!')
+            .collect::<String>()
+            .to_ascii_lowercase();
+        if name.is_empty() {
+            // A bare `<` in text, not a tag.
+            i = start + 1;
+            continue;
+        }
+        i = start + gt + 1;
+        if name.starts_with('!') && name != "!doctype" {
+            continue;
+        }
+        if !close && (name == "script" || name == "style") {
+            i = skip_to(&format!("</{name}")).max(i);
+            continue;
+        }
+        if VOID.contains(&name.as_str()) || tag.ends_with('/') {
+            continue;
+        }
+        let drop = if close {
+            if skipped > 0 {
+                skipped -= 1;
+                true
+            } else {
+                depth = depth.saturating_sub(1);
+                false
+            }
+        } else if depth >= MAX_SOURCE_DEPTH {
+            skipped += 1;
+            true
+        } else {
+            depth += 1;
+            false
+        };
+        if drop {
+            let o = out.get_or_insert_with(|| String::with_capacity(html.len()));
+            o.push_str(&html[copied..start]);
+            copied = i;
+        }
+    }
+    match out {
+        Some(mut o) => {
+            o.push_str(&html[copied..]);
+            std::borrow::Cow::Owned(o)
+        }
+        None => std::borrow::Cow::Borrowed(html),
+    }
+}
+
+/// Elements nested deeper than this keep only their text. Every walker over the tree
+/// recurses, so a hostile page of 100 000 nested `<div>`s would otherwise overflow the
+/// stack. Real pages stay far below it.
+const MAX_DEPTH: usize = 96;
+
+fn flatten_deep(root: &Handle) {
+    let mut stack = vec![(root.clone(), 0usize)];
+    while let Some((h, depth)) = stack.pop() {
+        if depth >= MAX_DEPTH && matches!(h.data, NodeData::Element { .. }) {
+            let text = text_iter(&h);
+            let node = markup5ever_rcdom::Node::new(NodeData::Text { contents: std::cell::RefCell::new(text.into()) });
+            node.parent.set(Some(std::rc::Rc::downgrade(&h)));
+            // Unlink the old subtree one level at a time, so dropping it cannot recurse
+            // deeply either.
+            let mut old = std::mem::replace(&mut *h.children.borrow_mut(), vec![node]);
+            while let Some(c) = old.pop() {
+                old.extend(std::mem::take(&mut *c.children.borrow_mut()));
+            }
+            continue;
+        }
+        for c in h.children.borrow().iter() {
+            stack.push((c.clone(), depth + 1));
+        }
+    }
+}
+
+/// The text under `h`, without recursion.
+fn text_iter(h: &Handle) -> String {
+    let mut s = String::new();
+    let mut stack = vec![h.clone()];
+    while let Some(n) = stack.pop() {
+        match &n.data {
+            NodeData::Text { contents } => s.push_str(&contents.borrow()),
+            NodeData::Element { name, .. } if matches!(&*name.local, "script" | "style" | "template") => {}
+            _ => stack.extend(n.children.borrow().iter().rev().cloned()),
+        }
+    }
+    s
 }
 
 pub(crate) fn name(h: &Handle) -> Option<&str> {

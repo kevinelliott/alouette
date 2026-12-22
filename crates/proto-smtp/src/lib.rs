@@ -6,7 +6,7 @@
 pub mod testserver;
 
 use base64::Engine;
-use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader};
+use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, BufReader};
 
 pub trait Io: AsyncRead + AsyncWrite + Unpin + Send {}
 impl<T: AsyncRead + AsyncWrite + Unpin + Send> Io for T {}
@@ -195,7 +195,7 @@ impl Smtp {
         let mut text = String::new();
         for _ in 0..1000 {
             let mut line = String::new();
-            if self.io.read_line(&mut line).await? == 0 {
+            if (&mut self.io).take(64 * 1024).read_line(&mut line).await? == 0 {
                 return Err(Error::Protocol("the server closed the connection".into()));
             }
             let code: u16 =

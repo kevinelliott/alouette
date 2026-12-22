@@ -97,7 +97,7 @@ impl RRule {
                         .split(',')
                         .filter_map(|d| {
                             let d = d.trim();
-                            if d.len() < 2 {
+                            if d.len() < 2 || !d.is_char_boundary(d.len() - 2) {
                                 return None;
                             }
                             let (n, w) = d.split_at(d.len() - 2);
