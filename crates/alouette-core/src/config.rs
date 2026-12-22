@@ -155,6 +155,14 @@ pub struct Nostalgia {
     pub sounds: bool,
     /// Retro commands such as `archie`, `veronica` and `minuet` in the palette.
     pub easter_eggs: bool,
+    /// Program that plays the sounds, given a WAV file: such as `paplay` or `afplay`.
+    /// Empty finds one (afplay, paplay, pw-play or aplay; PowerShell on Windows), else
+    /// rings the terminal bell.
+    pub sound_player: String,
+    /// Scanlines over the screen, like an old monitor. Needs a truecolor terminal.
+    pub crt: bool,
+    /// Draw the whole desktop in an 80x25 box in the middle of the terminal, like DOS.
+    pub dos_box: bool,
 }
 
 impl Default for Nostalgia {
@@ -168,6 +176,9 @@ impl Default for Nostalgia {
             desktop_pattern: true,
             sounds: false,
             easter_eggs: true,
+            sound_player: String::new(),
+            crt: false,
+            dos_box: false,
         }
     }
 }
@@ -191,6 +202,24 @@ impl Nostalgia {
     pub fn easter_eggs(&self) -> bool {
         self.enabled && self.easter_eggs
     }
+    pub fn crt(&self) -> bool {
+        self.enabled && self.crt
+    }
+    pub fn dos_box(&self) -> bool {
+        self.enabled && self.dos_box
+    }
+}
+
+/// Settings for people who use a screen reader, or who prefer a calmer screen.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Accessibility {
+    /// One window at a time (the Tabs layout), plain ASCII borders, no splash, shadows,
+    /// pattern or effects, the cursor kept on the selected line, and focus changes
+    /// announced in the terminal title so screen readers can follow.
+    pub screen_reader: bool,
+    /// No animations: no spinners, splash or blinking.
+    pub reduced_motion: bool,
 }
 
 /// The optional offline cache. Off by default; each account can opt in later.
@@ -865,6 +894,7 @@ pub struct Config {
     pub calendar: Calendar,
     pub chat: Chat,
     pub serve: Serve,
+    pub accessibility: Accessibility,
     /// Key overrides: action name to one key or a list of keys, such as
     /// `palette = "ctrl+k"` or `quit = ["alt+x", "ctrl+q"]`.
     pub keys: BTreeMap<String, KeySpec>,
@@ -1040,5 +1070,42 @@ mod tests {
         cfg.save(&path).unwrap();
         assert_eq!(Config::load(&path).unwrap(), cfg);
         std::fs::remove_dir_all(dir).ok();
+    }
+}
+
+impl Config {
+    /// The config as it is used: the screen-reader mode overrides the look settings it
+    /// needs without changing what is saved in the file.
+    pub fn effective(&self) -> Config {
+        let mut c = self.clone();
+        if c.accessibility.screen_reader {
+            c.general.layout = LayoutKind::Tabs;
+            c.general.border = BorderStyle::Ascii;
+            c.nostalgia.splash = false;
+            c.nostalgia.shadows = false;
+            c.nostalgia.desktop_pattern = false;
+            c.nostalgia.crt = false;
+            c.nostalgia.dos_box = false;
+            c.accessibility.reduced_motion = true;
+        }
+        if c.accessibility.reduced_motion {
+            c.nostalgia.splash = false;
+        }
+        c
+    }
+}
+
+#[cfg(test)]
+mod accessibility_tests {
+    use super::*;
+
+    #[test]
+    fn screen_reader_overrides_the_look_but_not_the_file() {
+        let mut c = Config::default();
+        c.accessibility.screen_reader = true;
+        let e = c.effective();
+        assert_eq!(e.general.layout, LayoutKind::Tabs);
+        assert!(!e.nostalgia.splash() && !e.nostalgia.shadows() && e.accessibility.reduced_motion);
+        assert_eq!(c.general.layout, LayoutKind::Desktop);
     }
 }

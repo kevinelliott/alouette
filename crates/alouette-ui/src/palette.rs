@@ -24,6 +24,15 @@ pub enum PaletteCmd {
     Theme(String),
     Keymap(alouette_core::config::KeymapPreset),
     Layout(alouette_core::config::LayoutKind),
+    Retro(Retro),
+}
+
+/// Retro commands from the palette.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Retro {
+    Modem,
+    Crt,
+    DosBox,
 }
 
 #[derive(Debug, Clone, PartialEq)]

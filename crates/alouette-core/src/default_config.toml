@@ -29,10 +29,24 @@ splash_ms = 1500
 minuet_names = false
 shadows = true
 desktop_pattern = true
-# Modem handshake and new-mail chime. Never played over SSH unless you ask.
+# Modem handshake and new-mail chime. Over SSH only the terminal bell rings.
 sounds = false
 # Retro commands such as "archie", "veronica" and "minuet".
 easter_eggs = true
+# What plays the sounds; empty finds afplay, paplay, pw-play, aplay or PowerShell, or
+# rings the terminal bell.
+sound_player = ""
+# Scanlines like an old monitor (truecolor terminals).
+crt = false
+# The whole desktop in an 80x25 box, like DOS.
+dos_box = false
+
+[accessibility]
+# One window at a time, plain borders, no effects, the cursor on the selected line and
+# focus changes announced in the terminal title, for screen readers.
+screen_reader = false
+# No splash, spinners or other animation.
+reduced_motion = false
 
 [cache]
 # Keep mail and news on disk for offline reading and search. Off by default.

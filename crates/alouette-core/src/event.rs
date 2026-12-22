@@ -19,8 +19,19 @@ pub enum AppEvent {
     Notify(Notification),
     /// A module-specific message, addressed by module id. Modules downcast the payload.
     Module { module: &'static str, payload: ModulePayload },
+    /// Play a sound, if sounds are on.
+    Sound(Sound),
     /// Stop the app.
     Quit,
+}
+
+/// The nostalgia sounds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Sound {
+    /// A dial-up modem connecting: played with the splash screen.
+    Modem,
+    /// New mail arrived.
+    NewMail,
 }
 
 /// An opaque, cloneable payload for module events.

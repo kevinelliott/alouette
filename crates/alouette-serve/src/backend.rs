@@ -96,3 +96,12 @@ impl Backend for SshBackend {
         Backend::flush(&mut self.inner)
     }
 }
+
+impl Write for SshBackend {
+    fn write(&mut self, b: &[u8]) -> io::Result<usize> {
+        self.inner.write(b)
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        Write::flush(&mut self.inner)
+    }
+}

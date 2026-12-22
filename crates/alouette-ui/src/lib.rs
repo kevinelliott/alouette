@@ -20,6 +20,7 @@ pub mod menu;
 pub mod module;
 pub mod palette;
 pub mod run;
+pub mod sound;
 pub mod splash;
 pub mod text;
 pub mod theme;

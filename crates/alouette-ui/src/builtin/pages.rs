@@ -44,9 +44,10 @@ impl TextPage {
             Row::Blank,
             Row::Text(
                 "Alouette brings mail, news, Gopher and Gemini, file transfer, terminals, the web \
-                 and more into one terminal app, in the spirit of Minuet (1994). Burrow (Gopher, Gemini \
-                 and Finger), Inquire, NetTools, Terminal, Files, Mail, News, Feeds, Social and Web are here now; the other modules \
-                 follow milestone by milestone."
+                 and more into one terminal app, in the spirit of Minuet (1994): Burrow (Gopher, Gemini \
+                 and Finger), Inquire, NetTools, Terminal, Files, Mail, News, Feeds, Social, Web, \
+                 Contacts, Calendar, Chat and an optional Assistant, all in one place. Press F1 for the \
+                 manual."
                     .into(),
             ),
             Row::Blank,

@@ -150,7 +150,19 @@ Three presets ship: cua (F-keys and Alt menus, like Minuet), vim (Ctrl+W window 
 
 ## Nostalgia
 
-The splash screen, drop shadows, desktop pattern, Minuet's module names, sounds and retro commands are each a switch in [nostalgia]. Set enabled = false to turn them all off.
+The splash screen, drop shadows, desktop pattern, Minuet's module names, sounds and retro commands are each a switch in [nostalgia], and most are also rows in Settings (about:settings). Set enabled = false to turn them all off.
+
+Sounds (sounds = true) play a modem handshake at start-up and a chime when new mail arrives. Alouette makes them itself and plays them with afplay, paplay, pw-play, aplay or PowerShell; set sound_player to use another program. Without a player, and always over SSH, the terminal bell rings instead.
+
+crt = true dims every other row like the scanlines of an old monitor (best on truecolor terminals). dos_box = true draws the whole desktop in an 80x25 box in the middle of a larger terminal.
+
+Retro commands live in the palette (Ctrl-K): archie, veronica, jughead and wais search with Inquire, gopher opens Floodgap, modem dials up, crt and dosbox toggle those looks, and minuet tells its story.
+
+## Accessibility
+
+screen_reader = true in [accessibility] (or the row in Settings) sets Alouette up for screen readers: one window at a time with tabs, plain ASCII borders, no pattern, shadows, splash or effects, the terminal cursor on the selected line so a screen reader follows it, and the focused window's name announced in the terminal title whenever it changes. Your own layout and border settings are kept and come back when you turn it off.
+
+reduced_motion = true stops the splash, spinners and other animation without changing anything else. The high-contrast and mono themes suit low vision and monochrome terminals; NO_COLOR is respected.
 
 ## Privacy
 

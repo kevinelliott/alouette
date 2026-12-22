@@ -14,7 +14,11 @@ use crate::app::App;
 pub const TICK: Duration = Duration::from_millis(250);
 
 /// Run until the app asks to quit. The caller owns terminal setup and teardown.
-pub async fn run<B: Backend>(terminal: &mut Terminal<B>, app: &mut App, events: EventReceiver) -> anyhow::Result<()>
+pub async fn run<B: Backend + std::io::Write>(
+    terminal: &mut Terminal<B>,
+    app: &mut App,
+    events: EventReceiver,
+) -> anyhow::Result<()>
 where
     B::Error: Send + Sync + 'static,
 {
@@ -29,7 +33,7 @@ pub async fn run_with<B, S>(
     mut input: S,
 ) -> anyhow::Result<()>
 where
-    B: Backend,
+    B: Backend + std::io::Write,
     B::Error: Send + Sync + 'static,
     S: futures::Stream<Item = std::io::Result<crossterm::event::Event>> + Unpin,
 {
@@ -43,6 +47,12 @@ where
         if app.dirty {
             app.dirty = false;
             terminal.draw(|f| app.draw(f))?;
+        }
+        let out = app.take_terminal_output();
+        if !out.is_empty() {
+            let w = terminal.backend_mut();
+            w.write_all(&out)?;
+            std::io::Write::flush(w)?;
         }
         tokio::select! {
             ev = input.next() => match ev {

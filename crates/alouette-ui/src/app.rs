@@ -17,7 +17,7 @@ use crate::dialog::{Dialog, DialogOutcome, Purpose};
 use crate::keymap::{Action, KeyChord, Keymap, Lookup};
 use crate::menu::{self, Menu, MenuCmd, MenuState};
 use crate::module::Module;
-use crate::palette::{Palette, PaletteCmd, PaletteItem, PaletteOutcome};
+use crate::palette::{Palette, PaletteCmd, PaletteItem, PaletteOutcome, Retro};
 use crate::splash::Splash;
 use crate::theme::{ColorMode, Theme, ThemeSet};
 use crate::window::{Cx, DrawCx, Effect, Window};
@@ -50,7 +50,16 @@ enum Drag {
 }
 
 pub struct App {
+    /// The config in use: the file's settings with accessibility overrides applied.
     pub config: Config,
+    /// The config as saved in the file.
+    raw_config: Config,
+    /// The window last announced to a screen reader, with its title.
+    announced: Option<(WinId, String)>,
+    /// Bytes waiting to go to the terminal outside the drawing.
+    term_out: Vec<u8>,
+    /// When the app started: windows see this as "now" when motion is reduced.
+    epoch: Instant,
     config_path: PathBuf,
     themes: ThemeSet,
     color_mode: ColorMode,
@@ -101,7 +110,9 @@ const STATUS_ROW: u16 = 1;
 
 impl App {
     /// Build the app and the receiving end of its event channel.
-    pub fn new(opts: AppOptions) -> (Self, EventReceiver) {
+    pub fn new(mut opts: AppOptions) -> (Self, EventReceiver) {
+        let raw_config = opts.config.clone();
+        opts.config = opts.config.effective();
         let (tx, rx) = event::channel();
         let mut router = Router::new();
         for m in &opts.modules {
@@ -146,6 +157,10 @@ impl App {
             themes: opts.themes,
             color_mode: opts.color_mode,
             config: opts.config,
+            raw_config,
+            announced: None,
+            term_out: Vec::new(),
+            epoch: Instant::now(),
             config_path: opts.config_path,
         };
         if let Some(e) = build_net(&app.config.network).1 {
@@ -158,7 +173,25 @@ impl App {
             app.notify(Notification::warning(e));
         }
         app.rebuild_menus();
+        if app.splash.is_some() {
+            app.play_sound(alouette_core::event::Sound::Modem);
+        }
         (app, rx)
+    }
+
+    /// Play a nostalgia sound if sounds are on (never in tests or screen dumps).
+    pub fn play_sound(&mut self, s: alouette_core::event::Sound) {
+        if self.config.nostalgia.sounds()
+            && !self.deterministic
+            && !crate::sound::play(s, &self.config.nostalgia.sound_player)
+        {
+            self.term_out.push(0x07);
+        }
+    }
+
+    /// Bytes for the terminal itself, outside the drawing: the bell and title changes.
+    pub fn take_terminal_output(&mut self) -> Vec<u8> {
+        std::mem::take(&mut self.term_out)
     }
 
     /// A sender other code can use to wake the app.
@@ -191,7 +224,16 @@ impl App {
     }
 
     pub fn set_screen(&mut self, area: Rect) {
-        self.screen = area;
+        self.screen = self.boxed(area);
+    }
+
+    /// The part of the terminal Alouette draws in: all of it, or 80x25 in DOS-box mode.
+    fn boxed(&self, full: Rect) -> Rect {
+        if self.config.nostalgia.dos_box() && full.width > 80 && full.height > 25 {
+            chrome::centered(full, 80, 25)
+        } else {
+            full
+        }
     }
 
     fn desktop_area(&self) -> Rect {
@@ -225,9 +267,11 @@ impl App {
 
     /// Apply a new config: theme, keymap, layout and menus follow it at once.
     pub fn apply_config(&mut self, cfg: Config) {
-        if cfg == self.config {
+        if cfg == self.raw_config {
             return;
         }
+        self.raw_config = cfg.clone();
+        let cfg = cfg.effective();
         let keymap_changed = cfg.general.keymap != self.config.general.keymap || cfg.keys != self.config.keys;
         self.theme = self.themes.resolve(&cfg.general.theme).degraded(self.color_mode);
         if self.themes.get(&cfg.general.theme).is_none() {
@@ -254,7 +298,7 @@ impl App {
 
     /// Change the config, save it, and apply it.
     pub fn edit_config(&mut self, f: impl FnOnce(&mut Config)) {
-        let mut cfg = self.config.clone();
+        let mut cfg = self.raw_config.clone();
         f(&mut cfg);
         if let Err(e) = cfg.save(&self.config_path) {
             self.notify(Notification::error(e.to_string()));
@@ -278,7 +322,7 @@ impl App {
             Err(e) => {
                 let hint = match &e {
                     alouette_core::router::RouteError::NoHandler(s) => {
-                        coming_in(s).map(|m| format!(" It arrives in {m}."))
+                        coming_in(s).map(|m| format!(" Support arrives in {m}."))
                     }
                     _ => None,
                 };
@@ -457,6 +501,10 @@ impl App {
                 self.notify(n.clone());
                 return;
             }
+            AppEvent::Sound(s) => {
+                self.play_sound(*s);
+                return;
+            }
             AppEvent::Quit => {
                 self.quit = true;
                 return;
@@ -487,7 +535,8 @@ impl App {
         if self.notifications.len() != before {
             self.dirty = true;
         }
-        if self.tasks.running() > 0 || self.wm.ordered().any(|m| m.win.animates()) {
+        let animating = !self.config.accessibility.reduced_motion && self.wm.ordered().any(|m| m.win.animates());
+        if self.tasks.running() > 0 || animating {
             self.dirty = true;
         }
         let minute = time::OffsetDateTime::now_utc().unix_timestamp() / 60;
@@ -718,6 +767,16 @@ impl App {
                 self.notify(Notification::info(format!("Keymap: {}", k.name())));
             }
             PaletteCmd::Layout(l) => self.edit_config(|c| c.general.layout = l),
+            PaletteCmd::Retro(Retro::Crt) => self.edit_config(|c| c.nostalgia.crt = !c.nostalgia.crt),
+            PaletteCmd::Retro(Retro::DosBox) => self.edit_config(|c| c.nostalgia.dos_box = !c.nostalgia.dos_box),
+            PaletteCmd::Retro(Retro::Modem) => {
+                if self.config.nostalgia.sounds() {
+                    self.play_sound(alouette_core::event::Sound::Modem);
+                    self.notify(Notification::info("ATDT 555-1994 … CONNECT 28800"));
+                } else {
+                    self.notify(Notification::info("Turn on sounds in Settings > Nostalgia to hear it."));
+                }
+            }
         }
     }
 
@@ -877,14 +936,28 @@ impl App {
                 "The story of Minuet",
                 PaletteCmd::Open("about:minuet".into()),
             ));
-            for name in ["archie", "veronica", "jughead", "wais"] {
-                items.push(PaletteItem::new(
-                    "Retro",
-                    name,
-                    "Search arrives with Inquire in M1",
-                    PaletteCmd::Open("about:minuet".into()),
-                ));
+            for (name, what) in [
+                ("archie", "Search file archives: Inquire does it now"),
+                ("veronica", "Search Gopherspace: Inquire asks Veronica-2"),
+                ("jughead", "Search one Gopher server: Inquire asks Veronica-2"),
+                ("wais", "Search the libraries: Inquire asks SRU catalogues and Wikipedia"),
+            ] {
+                items.push(PaletteItem::new("Retro", name, what, PaletteCmd::Open("inquire:".into())));
             }
+            items.push(PaletteItem::new(
+                "Retro",
+                "gopher",
+                "Go to the University of Minnesota's old neighbourhood",
+                PaletteCmd::Open("gopher://gopher.floodgap.com/".into()),
+            ));
+            items.push(PaletteItem::new("Retro", "modem", "Dial in (with sounds on)", PaletteCmd::Retro(Retro::Modem)));
+            items.push(PaletteItem::new("Retro", "crt", "Scanlines on or off", PaletteCmd::Retro(Retro::Crt)));
+            items.push(PaletteItem::new(
+                "Retro",
+                "dosbox",
+                "The 80x25 box on or off",
+                PaletteCmd::Retro(Retro::DosBox),
+            ));
         }
         if let Some(store) = &self.store {
             for h in store.recent_history(30).unwrap_or_default() {
@@ -1041,9 +1114,17 @@ impl App {
         if let Some(c) = &self.window_count {
             c.store(self.wm.len(), std::sync::atomic::Ordering::Relaxed);
         }
-        let screen = frame.area();
+        let full = frame.area();
+        let screen = self.boxed(full);
+        if screen != full {
+            let black = ratatui::style::Style::new().bg(ratatui::style::Color::Black);
+            frame.render_widget(ratatui::widgets::Block::new().style(black), full);
+        }
         self.screen = screen;
         let now = Instant::now();
+        // Windows animate from "now"; with reduced motion they see a clock that stands still.
+        let win_now = if self.config.accessibility.reduced_motion { self.epoch } else { now };
+        let mut focus_area = None;
         let area = self.desktop_area();
         let desktop_layout = self.wm.layout == LayoutKind::Desktop;
         chrome::desktop(
@@ -1091,9 +1172,12 @@ impl App {
                 border: config.general.border,
             };
             let (inner, _) = chrome::window_frame(frame, rect, &spec, theme);
-            let dcx = DrawCx { theme, config, keymap, tasks, focused: is_focused, now, local_offset };
+            let dcx = DrawCx { theme, config, keymap, tasks, focused: is_focused, now: win_now, local_offset };
             if inner.width > 0 && inner.height > 0 {
                 m.win.draw(frame, inner, &dcx);
+            }
+            if is_focused && !m.win.wants_text() && !m.win.captures_keys() {
+                focus_area = Some((inner, title));
             }
         }
         if self.wm.is_empty() {
@@ -1131,6 +1215,45 @@ impl App {
         }
         if let Some(s) = &self.splash {
             s.draw(frame, screen, &self.theme, now);
+        }
+        if self.config.nostalgia.crt() {
+            chrome::scanlines(frame.buffer_mut(), screen);
+        }
+        if self.config.accessibility.screen_reader {
+            self.follow_focus(frame, focus_area);
+        }
+    }
+
+    /// For screen readers: put the terminal cursor on the selected line of the focused
+    /// window, which is where screen readers read from, and name a newly focused window in
+    /// the terminal title.
+    fn follow_focus(&mut self, frame: &mut Frame, focus: Option<(Rect, String)>) {
+        if self.palette.is_some() || self.dialog.is_some() || self.menu.is_open() {
+            return;
+        }
+        let focused = self.wm.focused();
+        if let Some((area, title)) = focus {
+            let sel = self.theme.selection();
+            let buf = frame.buffer_mut();
+            let selected = |x: u16, y: u16| {
+                let c = &buf[(x, y)];
+                match sel.bg {
+                    Some(bg) => c.bg == bg,
+                    None => c.modifier.contains(ratatui::style::Modifier::REVERSED),
+                }
+            };
+            let pos = (area.y..area.bottom())
+                .find_map(|y| (area.x..area.right()).find(|&x| selected(x, y)).map(|x| (x, y)))
+                .unwrap_or((area.x, area.y));
+            frame.set_cursor_position(pos);
+            if let Some(id) = focused
+                && self.announced.as_ref() != Some(&(id, title.clone()))
+            {
+                // OSC 2 sets the window title; keep control characters out of it.
+                let clean: String = title.chars().filter(|c| !c.is_control()).collect();
+                self.term_out.extend_from_slice(format!("\x1b]2;Alouette: {clean}\x07").as_bytes());
+                self.announced = Some((id, title));
+            }
         }
     }
 
@@ -1183,17 +1306,7 @@ impl App {
     }
 }
 
-/// Which milestone brings a scheme, for friendlier messages.
+/// Schemes Alouette knows of but does not speak yet, for a friendlier message.
 fn coming_in(scheme: &str) -> Option<&'static str> {
-    Some(match scheme {
-        "gopher" | "gemini" | "finger" | "spartan" | "acct" => "M1",
-        "ssh" | "telnet" | "mosh" | "sftp" | "ftp" | "ftps" | "s3" | "webdav" | "davs" => "M2",
-        "mailto" | "imap" | "imaps" | "jmap" | "pop" => "M3",
-        "news" | "nntp" | "snews" | "feed" | "at" => "M4",
-        "http" | "https" => "M5",
-        "webcal" | "caldav" | "carddav" | "ldap" | "ldaps" => "M6",
-        "irc" | "ircs" | "matrix" | "xmpp" => "M7",
-        "ai" => "M8",
-        _ => return None,
-    })
+    matches!(scheme, "xmpp" | "pop" | "spartan").then_some("a later release")
 }

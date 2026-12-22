@@ -102,11 +102,9 @@ pub fn parse_multistatus(xml: &str) -> Result<Vec<DavResponse>, String> {
                         }
                     }
                     ("propstat", "status") => ps_status = t.clone(),
-                    _ if prop_name.is_some() => {
-                        // An <href> inside a property wins over other text.
-                        if here == "href" || prop_text.is_empty() {
-                            prop_text = t.clone();
-                        }
+                    // An <href> inside a property wins over other text.
+                    _ if prop_name.is_some() && (here == "href" || prop_text.is_empty()) => {
+                        prop_text = t.clone();
                     }
                     _ => {}
                 }

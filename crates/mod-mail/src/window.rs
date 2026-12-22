@@ -94,6 +94,8 @@ struct Reader {
 
 pub struct MailWindow {
     id: u64,
+    /// The server said the open folder changed: chime if the next listing has new mail.
+    chime: bool,
     data_dir: std::path::PathBuf,
     account: MailAccount,
     shared: Shared,
@@ -182,6 +184,7 @@ impl MailWindow {
             filter: None,
             lsel: 0,
             lscroll: 0,
+            chime: false,
             loading: false,
             offline: false,
             reader: None,
@@ -1122,6 +1125,12 @@ impl Window for MailWindow {
                 let keep = self.current().map(|s| s.id.clone());
                 self.loading = false;
                 self.offline = offline;
+                if std::mem::take(&mut self.chime)
+                    && list.iter().any(|n| !n.flags.seen && !self.list.iter().any(|o| o.id == n.id))
+                {
+                    let _ =
+                        cx.tasks.events().send(alouette_core::AppEvent::Sound(alouette_core::event::Sound::NewMail));
+                }
                 self.list = list;
                 let v = self.visible();
                 self.lsel = keep
@@ -1159,6 +1168,7 @@ impl Window for MailWindow {
             }
             Kind::Changed { folder } => {
                 if self.folder.as_deref() == Some(&folder) {
+                    self.chime = true;
                     self.load_list(folder, cx);
                     self.load_folders(cx);
                 }

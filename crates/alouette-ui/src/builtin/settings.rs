@@ -94,6 +94,17 @@ fn settings() -> Vec<Setting> {
         },
         Setting {
             section: "Nostalgia",
+            label: "Splash length",
+            value: |c| format!("{:.1} s", c.nostalgia.splash_ms as f64 / 1000.0),
+            change: Some(|c, f| {
+                const STEPS: &[u64] = &[500, 1000, 1500, 2500, 4000];
+                let i = STEPS.iter().position(|s| *s >= c.nostalgia.splash_ms).unwrap_or(2);
+                c.nostalgia.splash_ms =
+                    STEPS[if f { (i + 1) % STEPS.len() } else { (i + STEPS.len() - 1) % STEPS.len() }];
+            }),
+        },
+        Setting {
+            section: "Nostalgia",
             label: "Minuet names",
             value: |c| onoff(c.nostalgia.minuet_names),
             change: Some(|c, _| c.nostalgia.minuet_names = !c.nostalgia.minuet_names),
@@ -118,9 +129,41 @@ fn settings() -> Vec<Setting> {
         },
         Setting {
             section: "Nostalgia",
+            label: "Sound player",
+            value: |c| {
+                if c.nostalgia.sound_player.is_empty() { "automatic".into() } else { c.nostalgia.sound_player.clone() }
+            },
+            change: None,
+        },
+        Setting {
+            section: "Nostalgia",
+            label: "CRT scanlines",
+            value: |c| onoff(c.nostalgia.crt),
+            change: Some(|c, _| c.nostalgia.crt = !c.nostalgia.crt),
+        },
+        Setting {
+            section: "Nostalgia",
+            label: "80x25 DOS box",
+            value: |c| onoff(c.nostalgia.dos_box),
+            change: Some(|c, _| c.nostalgia.dos_box = !c.nostalgia.dos_box),
+        },
+        Setting {
+            section: "Nostalgia",
             label: "Retro commands",
             value: |c| onoff(c.nostalgia.easter_eggs),
             change: Some(|c, _| c.nostalgia.easter_eggs = !c.nostalgia.easter_eggs),
+        },
+        Setting {
+            section: "Accessibility",
+            label: "Screen reader mode",
+            value: |c| onoff(c.accessibility.screen_reader),
+            change: Some(|c, _| c.accessibility.screen_reader = !c.accessibility.screen_reader),
+        },
+        Setting {
+            section: "Accessibility",
+            label: "Reduced motion",
+            value: |c| onoff(c.accessibility.reduced_motion),
+            change: Some(|c, _| c.accessibility.reduced_motion = !c.accessibility.reduced_motion),
         },
         Setting {
             section: "Privacy",
@@ -131,7 +174,13 @@ fn settings() -> Vec<Setting> {
         Setting {
             section: "Privacy",
             label: "AI assistant",
-            value: |c| if c.ai.enabled { "on".into() } else { "off (providers arrive in M8)".into() },
+            value: |c| {
+                if c.ai.enabled {
+                    format!("on ({})", c.ai.provider.as_deref().unwrap_or("no provider yet"))
+                } else {
+                    "off".into()
+                }
+            },
             change: Some(|c, _| c.ai.enabled = !c.ai.enabled),
         },
         Setting {

@@ -92,9 +92,41 @@ fn opening_the_same_url_focuses_instead_of_duplicating() {
 #[test]
 fn unknown_scheme_says_when_it_arrives() {
     let mut a = app(LayoutKind::Tabs, KeymapPreset::Cua);
-    a.open_url("https://example.org/");
+    a.open_url("xmpp:someone@example.org");
     let screen = render_to_string(&mut a, 100, 30);
-    assert!(screen.contains("M5"), "{screen}");
+    assert!(screen.contains("later release"), "{screen}");
+}
+
+#[test]
+fn screen_reader_mode_uses_tabs_and_names_the_window() {
+    let mut a = app(LayoutKind::Desktop, KeymapPreset::Cua);
+    a.apply_config({
+        let mut c = Config::default();
+        c.accessibility.screen_reader = true;
+        c
+    });
+    assert_eq!(a.wm.layout, LayoutKind::Tabs);
+    let screen = render_to_string(&mut a, 100, 30);
+    assert!(!screen.contains('░'), "no desktop pattern:\n{screen}");
+    let out = String::from_utf8(a.take_terminal_output()).unwrap();
+    assert!(out.contains("\x1b]2;Alouette: "), "{out:?}");
+    // The title is announced once, not on every frame.
+    render_to_string(&mut a, 100, 30);
+    assert!(a.take_terminal_output().is_empty());
+}
+
+#[test]
+fn dos_box_draws_in_80_by_25() {
+    let mut a = app(LayoutKind::Desktop, KeymapPreset::Cua);
+    a.apply_config({
+        let mut c = Config::default();
+        c.nostalgia.dos_box = true;
+        c
+    });
+    let screen = render_to_string(&mut a, 100, 30);
+    let lines: Vec<&str> = screen.lines().collect();
+    assert!(lines[0].trim().is_empty() && lines[29].trim().is_empty(), "{screen}");
+    assert!(lines[2].starts_with("          ") && lines[2].contains('≡'), "{screen}");
 }
 
 #[test]

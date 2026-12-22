@@ -8,7 +8,7 @@ use alouette_core::{Level, Notification};
 use ratatui::Frame;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
-use ratatui::style::{Modifier, Style};
+use ratatui::style::{Color, Modifier, Style};
 use ratatui::symbols::border;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Clear, Paragraph, Wrap};
@@ -311,6 +311,27 @@ pub fn centered(area: Rect, width: u16, height: u16) -> Rect {
     Rect { x: area.x + (area.width - w) / 2, y: area.y + (area.height - h) / 2, width: w, height: h }
 }
 
+/// The CRT effect: every other row a little darker, like the gaps between a monitor's
+/// scanlines. Only colors given as RGB can be darkened, so it shows on truecolor terminals.
+pub fn scanlines(buf: &mut Buffer, area: Rect) {
+    fn dim(c: Color) -> Color {
+        match c {
+            Color::Rgb(r, g, b) => {
+                let f = |v: u8| (v as u16 * 7 / 10) as u8;
+                Color::Rgb(f(r), f(g), f(b))
+            }
+            other => other,
+        }
+    }
+    for y in (area.y..area.bottom()).filter(|y| (y - area.y) % 2 == 1) {
+        for x in area.x..area.right() {
+            let c = &mut buf[(x, y)];
+            c.fg = dim(c.fg);
+            c.bg = dim(c.bg);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -327,5 +348,24 @@ mod tests {
         assert_eq!(r, Rect::new(20, 7, 40, 10));
         let r = centered(Rect::new(0, 0, 30, 5), 40, 10);
         assert_eq!(r, Rect::new(0, 0, 30, 5));
+    }
+}
+
+#[cfg(test)]
+mod scanline_tests {
+    use super::*;
+
+    #[test]
+    fn odd_rows_get_darker() {
+        let area = Rect::new(0, 0, 2, 2);
+        let mut buf = Buffer::empty(area);
+        for y in 0..2 {
+            for x in 0..2 {
+                buf[(x, y)].bg = Color::Rgb(200, 100, 50);
+            }
+        }
+        scanlines(&mut buf, area);
+        assert_eq!(buf[(0, 0)].bg, Color::Rgb(200, 100, 50));
+        assert_eq!(buf[(1, 1)].bg, Color::Rgb(140, 70, 35));
     }
 }
