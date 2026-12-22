@@ -1,5 +1,5 @@
 [package]
-name = "mod-calendar"
+name = "alouette-mod-calendar"
 description = "Alouette's Calendar module: agenda, week and month views, CalDAV, ICS subscriptions and reminders"
 version.workspace = true
 edition.workspace = true
@@ -7,6 +7,9 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
+
+[lib]
+name = "mod_calendar"
 
 [dependencies]
 alouette-core.workspace = true

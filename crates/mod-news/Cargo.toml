@@ -1,5 +1,5 @@
 [package]
-name = "mod-news"
+name = "alouette-mod-news"
 description = "Alouette's News and Feeds modules: Usenet over NNTP, and RSS, Atom and JSON Feed"
 version.workspace = true
 edition.workspace = true
@@ -7,6 +7,9 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
+
+[lib]
+name = "mod_news"
 
 [dependencies]
 alouette-core.workspace = true

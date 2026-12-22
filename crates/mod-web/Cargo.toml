@@ -1,5 +1,5 @@
 [package]
-name = "mod-web"
+name = "alouette-mod-web"
 description = "Alouette's Web module: a text web browser with reader mode, forms, history and bookmarks"
 version.workspace = true
 edition.workspace = true
@@ -7,6 +7,9 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
+
+[lib]
+name = "mod_web"
 
 [dependencies]
 alouette-core.workspace = true

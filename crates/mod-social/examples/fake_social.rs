@@ -1,4 +1,4 @@
-//! Run a fake Mastodon server: `cargo run -p mod-social --example fake_social`.
+//! Run a fake Mastodon server: `cargo run -p alouette-mod-social --example fake_social`.
 //! Paste `tok` when Alouette asks for a token.
 
 #[tokio::main(flavor = "current_thread")]

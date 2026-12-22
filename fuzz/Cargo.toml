@@ -11,16 +11,16 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-proto-gopher = { path = "../crates/proto-gopher" }
-proto-gemini = { path = "../crates/proto-gemini" }
-proto-finger = { path = "../crates/proto-finger" }
-proto-whois = { path = "../crates/proto-whois" }
+proto-gopher = { package = "alouette-proto-gopher", path = "../crates/proto-gopher" }
+proto-gemini = { package = "alouette-proto-gemini", path = "../crates/proto-gemini" }
+proto-finger = { package = "alouette-proto-finger", path = "../crates/proto-finger" }
+proto-whois = { package = "alouette-proto-whois", path = "../crates/proto-whois" }
 alouette-lookup = { path = "../crates/alouette-lookup" }
-proto-imap = { path = "../crates/proto-imap" }
-proto-irc = { path = "../crates/proto-irc" }
-proto-nntp = { path = "../crates/proto-nntp" }
-proto-ftp = { path = "../crates/proto-ftp" }
-proto-telnet = { path = "../crates/proto-telnet" }
+proto-imap = { package = "alouette-proto-imap", path = "../crates/proto-imap" }
+proto-irc = { package = "alouette-proto-irc", path = "../crates/proto-irc" }
+proto-nntp = { package = "alouette-proto-nntp", path = "../crates/proto-nntp" }
+proto-ftp = { package = "alouette-proto-ftp", path = "../crates/proto-ftp" }
+proto-telnet = { package = "alouette-proto-telnet", path = "../crates/proto-telnet" }
 alouette-html = { path = "../crates/alouette-html" }
 alouette-feeds = { path = "../crates/alouette-feeds" }
 alouette-mail = { path = "../crates/alouette-mail" }

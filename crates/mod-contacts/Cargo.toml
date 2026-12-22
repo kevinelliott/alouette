@@ -1,5 +1,5 @@
 [package]
-name = "mod-contacts"
+name = "alouette-mod-contacts"
 description = "Alouette's Contacts module: an address book with CardDAV sync, LDAP lookup and links to mail, the fediverse and SSH"
 version.workspace = true
 edition.workspace = true
@@ -7,6 +7,9 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
+
+[lib]
+name = "mod_contacts"
 
 [dependencies]
 alouette-core.workspace = true

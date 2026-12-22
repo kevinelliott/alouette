@@ -76,6 +76,8 @@ The review found and fixed:
 | IMAP, NNTP, SMTP, FTP, DICT, IRC, HTTP proxy | A server that never sent a newline could fill memory with one line | Every line read is capped (16 KB for IRC, 64 KB for replies, 1 MB for IMAP lines) |
 | IRC | When a send timer fired mid-line, the part of the line read so far was lost | The buffer is kept until a whole line is in |
 | Terminal | Control characters in a terminal cell could reach the real terminal | Replaced with a space |
+| Matrix | The Matrix SDK had six advisories against verification, cross-signing and room encryption (RUSTSEC-2026-0699 to 0704) | Upgraded to matrix-sdk 0.21 |
+| Dependencies | New advisories in url, serde_json, curve25519-dalek and p521 | Updated |
 | OAuth | Any local process could cancel a sign-in by sending `error=` to the loopback port; a silent connection blocked it | `error` needs the matching `state`; a 5 s read timeout per connection |
 
 Already sound and kept as they were:

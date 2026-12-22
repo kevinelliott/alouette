@@ -7,18 +7,25 @@ news and feeds, Gopher and Gemini, search and lookups, file transfer, SSH and Te
 network tools, contacts, a calendar, chat, the fediverse and an optional AI assistant, all in one
 window manager.
 
-> **Status: milestone M9 (`alouette serve`).** The shell, the network layer and fourteen modules
-> work today: **Burrow** (Gopher, Gemini, Finger), **Inquire** (one box that asks DNS, RDAP, WHOIS,
-> BGP, certificate logs, WebFinger, OpenPGP WKD, DICT, Veronica-2 and Gemini search at once),
-> **NetTools** (ping, traceroute, DNS, ports, TLS inspection, mDNS), **Terminal** (local shells,
-> SSH, Telnet, Mosh), **Files** (two panes over local disks, SFTP, FTP/FTPS, WebDAV and S3),
-> **Mail** (IMAP and SMTP, JMAP, Gmail and Microsoft 365), **News** (Usenet over NNTP),
-> **Feeds** (RSS, Atom and JSON Feed), **Social** (Mastodon and compatible servers), **Web**
-> (a text browser with reader mode), **Contacts** (CardDAV and LDAP), **Calendar** (CalDAV,
-> ICS subscriptions and invitations), **Chat** (IRC and end-to-end encrypted Matrix) and the
-> **Assistant** (opt-in AI through a local CLI, Ollama or an API key). `alouette serve` shares
-> one machine's Alouette with several people over SSH. Polish and 1.0 come next; see the plan
-> below.
+> **Status: 1.0.** Fourteen modules: **Mail**, **News**, **Feeds**, **Burrow** (Gopher, Gemini,
+> Finger), **Inquire** (one box that asks DNS, RDAP, WHOIS, BGP, certificate logs, WebFinger,
+> OpenPGP WKD, DICT, Veronica-2 and Gemini search at once), **NetTools**, **Terminal** (shells,
+> SSH, Telnet, Mosh), **Files** (local, SFTP, FTP, WebDAV, S3), **Web**, **Social**,
+> **Contacts**, **Calendar**, **Chat** (IRC and encrypted Matrix) and the opt-in **Assistant**.
+> `alouette serve` shares one machine's Alouette with several people over SSH. See the
+> [changelog](CHANGELOG.md) and the [security policy](SECURITY.md).
+
+## Install
+
+| Where | How |
+| --- | --- |
+| macOS, Linux (Homebrew) | `brew install kevinelliott/tap/alouette` |
+| Windows | `scoop install alouette` or `winget install KevinElliott.Alouette` |
+| Arch Linux | `alouette` or `alouette-bin` from the AUR |
+| Nix | `nix run github:kevinelliott/alouette` |
+| Rust 1.96 or newer | `cargo install alouette` |
+| Container (serve mode) | `docker run -p 2222:2222 -v alouette:/data ghcr.io/kevinelliott/alouette` |
+| Anything else | a build from the [releases page](https://github.com/kevinelliott/alouette/releases) |
 
 ## Try it
 
@@ -31,7 +38,7 @@ cargo run --release -- --dump-screen 100x30      # render one frame as text, no 
 Open **Modules > Demo > Background jobs** (or type `demo:jobs` after pressing F3) to start fake
 downloads and watch them in the Tasks window, where you can cancel and retry them.
 
-## Modules so far
+## Modules
 
 | Module | Try | Does |
 | --- | --- | --- |
@@ -120,8 +127,18 @@ Themes: `minuet`, `turbo`, `amber`, `green`, `modern-dark`, `modern-light`, `hig
 `mono`. Drop a `*.toml` file into the themes folder to add your own; it can inherit from a
 built-in one and override any color.
 
-Every nostalgia touch (splash screen, desktop pattern, shadows, sounds, Minuet module names,
-tips) can be switched off one by one, or all at once with `nostalgia.enabled = false`.
+Every nostalgia touch (splash screen, desktop pattern, shadows, Minuet module names, tips, a
+synthesized modem handshake and new-mail chime, CRT scanlines, an 80x25 DOS box and retro
+commands such as `archie`, `veronica` and `modem` in the palette) can be switched on and off one by
+one in Settings, or all at once with `nostalgia.enabled = false`.
+
+## Accessibility
+
+`accessibility.screen_reader = true` gives screen readers a calm screen: one window at a time,
+ASCII borders, no effects, the terminal cursor on the selected line and the focused window
+announced in the terminal title. `accessibility.reduced_motion = true` stops animation on its own.
+The `high-contrast` and `mono` themes and `NO_COLOR` are there for low vision and monochrome
+terminals.
 
 ## Network
 
@@ -145,25 +162,29 @@ pq       yes (hybrid ML-KEM)
 badge    IPv6 · TLS 1.3 · PQ
 ```
 
-## Plan
+## How it was built
+
+Every milestone of the plan is done. A few pieces of the original plan moved to later releases:
+PGP in mail, Bluesky in Social, XMPP in Chat, and POP3 and Spartan URLs.
 
 | Milestone | Brings |
 | --- | --- |
 | **M0** | Foundation: shell, layouts, palette, themes, keymaps, tasks, config, storage, network layer |
-| M1 | Burrow (Gopher, Gemini, Finger), Inquire (search and lookups), NetTools |
-| M2 | Terminal (SSH, Telnet, Mosh) and Files (SFTP, FTP, WebDAV, S3) |
-| M3 | Mail (IMAP, JMAP, Gmail, Microsoft 365, SMTP, PGP) |
-| M4 | News (NNTP, RSS, Atom) and Social (Mastodon, Bluesky) |
-| M5 | Web reader |
-| M6 | Contacts (CardDAV, LDAP) and Calendar (CalDAV) |
-| M7 | Chat (IRC, Matrix; XMPP later) |
-| M8 | Assistant (opt-in AI: local CLIs, local network or cloud) |
-| M9 | `alouette serve`: Alouette over SSH |
-| M10 | Polish, accessibility, packaging, 1.0 |
+| **M1** | Burrow (Gopher, Gemini, Finger), Inquire (search and lookups), NetTools |
+| **M2** | Terminal (SSH, Telnet, Mosh) and Files (SFTP, FTP, WebDAV, S3) |
+| **M3** | Mail (IMAP, JMAP, Gmail, Microsoft 365, SMTP) |
+| **M4** | News (NNTP, RSS, Atom, JSON Feed) and Social (Mastodon) |
+| **M5** | Web reader |
+| **M6** | Contacts (CardDAV, LDAP) and Calendar (CalDAV) |
+| **M7** | Chat (IRC, Matrix) |
+| **M8** | Assistant (opt-in AI: local CLIs, local network or cloud) |
+| **M9** | `alouette serve`: Alouette over SSH |
+| **M10** | Polish, accessibility, packaging, 1.0 |
 
 ## Building
 
-Rust 1.96 or newer. `cargo test --workspace` runs every test, including screen snapshots
+Rust 1.96 or newer. `cargo build --profile dist` makes the release binary;
+`scripts/perf-budget.py target/dist/alouette` checks it against the performance budgets. `cargo test --workspace` runs every test, including screen snapshots
 (`cargo insta review` updates them after an intended change).
 
 | Crate | Role |
@@ -181,7 +202,7 @@ Rust 1.96 or newer. `cargo test --workspace` runs every test, including screen s
 | `alouette-matrix` | Matrix through the Matrix Rust SDK: sync, end-to-end encryption, verification, recovery |
 | `alouette-serve` | `alouette serve`: the SSH server, terminal input over SSH, per-user folders and sealed secrets, limits and the admin console |
 | `alouette-ai` | AI providers (CLIs, Ollama, OpenAI-compatible, Anthropic, Gemini), redaction, cost meter, cache search |
-| `mod-burrow`, `mod-inquire`, `mod-nettools`, `mod-contacts`, `mod-calendar`, `mod-chat` and the other `mod-` crates | The modules |
+| `mod-burrow`, `mod-inquire`, `mod-nettools`, `mod-contacts`, `mod-calendar`, `mod-chat` and the other `mod-` crates | The modules (published as `alouette-mod-*`, like the `proto-` crates as `alouette-proto-*`) |
 | `mod-demo` | A small example module |
 
 ## License

@@ -1,5 +1,5 @@
 [package]
-name = "proto-ftp"
+name = "alouette-proto-ftp"
 description = "A small async FTP and FTPS client (MLSD, EPSV, explicit TLS)"
 version.workspace = true
 edition.workspace = true
@@ -8,6 +8,9 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 keywords = ["ftp", "ftps", "client", "async"]
+
+[lib]
+name = "proto_ftp"
 
 [dependencies]
 thiserror.workspace = true

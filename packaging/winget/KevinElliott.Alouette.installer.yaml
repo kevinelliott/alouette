@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.9.0.schema.json
+PackageIdentifier: KevinElliott.Alouette
+PackageVersion: @VERSION@
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+  - RelativeFilePath: alouette-v@VERSION@-x86_64-pc-windows-msvc\alouette.exe
+    PortableCommandAlias: alouette
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/kevinelliott/alouette/releases/download/v@VERSION@/alouette-v@VERSION@-x86_64-pc-windows-msvc.zip
+    InstallerSha256: @SHA_x86_64-pc-windows-msvc_UPPER@
+ManifestType: installer
+ManifestVersion: 1.9.0

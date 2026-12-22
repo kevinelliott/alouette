@@ -1,5 +1,5 @@
 [package]
-name = "mod-social"
+name = "alouette-mod-social"
 description = "Alouette's Social module: the fediverse (Mastodon and compatible servers)"
 version.workspace = true
 edition.workspace = true
@@ -7,6 +7,9 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
+
+[lib]
+name = "mod_social"
 
 [dependencies]
 alouette-core.workspace = true

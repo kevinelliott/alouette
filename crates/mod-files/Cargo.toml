@@ -1,5 +1,5 @@
 [package]
-name = "mod-files"
+name = "alouette-mod-files"
 description = "Alouette's Files module: two panes over local disks, SFTP, FTP/FTPS, WebDAV and S3"
 version.workspace = true
 edition.workspace = true
@@ -7,6 +7,9 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
+
+[lib]
+name = "mod_files"
 
 [dependencies]
 alouette-core.workspace = true

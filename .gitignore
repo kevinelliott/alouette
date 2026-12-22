@@ -2,3 +2,5 @@
 *.snap.new
 *.pending-snap
 .DS_Store
+site/out/
+packaging/out/

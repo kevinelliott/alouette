@@ -1,5 +1,5 @@
 [package]
-name = "mod-inquire"
+name = "alouette-mod-inquire"
 description = "Inquire: Alouette's one-box search and lookup across the old and new internet"
 version.workspace = true
 edition.workspace = true
@@ -7,7 +7,9 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-publish = false
+
+[lib]
+name = "mod_inquire"
 
 [dependencies]
 alouette-core.workspace = true

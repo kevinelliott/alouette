@@ -42,6 +42,34 @@ jobs:
         with:
           files: alouette-*.*
 
+  packaging:
+    # Checksums for every archive, a source tarball, and the package manager files
+    # rendered for this version (see packaging/README.md).
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checksums
+        run: |
+          mkdir dist && cd dist
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern 'alouette-*'
+          git -C .. archive --format=tar.gz --prefix="alouette-${GITHUB_REF_NAME#v}/" \
+            -o "$PWD/alouette-${GITHUB_REF_NAME}-source.tar.gz" "$GITHUB_REF_NAME"
+          sha256sum alouette-* > SHA256SUMS
+          cat SHA256SUMS
+      - name: Render packaging
+        run: |
+          python3 scripts/render-packaging.py "$GITHUB_REF_NAME" dist/SHA256SUMS dist/packaging
+          tar czf "dist/alouette-${GITHUB_REF_NAME}-packaging.tar.gz" -C dist packaging
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/SHA256SUMS
+            dist/alouette-*-source.tar.gz
+            dist/alouette-*-packaging.tar.gz
+
   image:
     runs-on: ubuntu-latest
     permissions:

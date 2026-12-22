@@ -1,0 +1,22 @@
+# Maintainer: Kevin Elliott
+pkgname=alouette-bin
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Modern internet suite for the terminal, in the spirit of Minuet (prebuilt)'
+arch=('x86_64' 'aarch64')
+url='https://github.com/kevinelliott/alouette'
+license=('MIT')
+depends=('gcc-libs' 'glibc')
+provides=('alouette')
+conflicts=('alouette')
+source_x86_64=("$url/releases/download/v$pkgver/alouette-v$pkgver-x86_64-unknown-linux-gnu.tar.gz")
+source_aarch64=("$url/releases/download/v$pkgver/alouette-v$pkgver-aarch64-unknown-linux-gnu.tar.gz")
+sha256sums_x86_64=('@SHA_x86_64-unknown-linux-gnu@')
+sha256sums_aarch64=('@SHA_aarch64-unknown-linux-gnu@')
+
+package() {
+  cd "alouette-v$pkgver-$CARCH-unknown-linux-gnu"
+  install -Dm755 alouette "$pkgdir/usr/bin/alouette"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

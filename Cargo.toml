@@ -1,12 +1,12 @@
 [workspace]
 resolver = "3"
 members = ["crates/*"]
-exclude = ["fuzz", "third_party"]
+exclude = ["fuzz"]
 default-members = ["crates/alouette"]
 
 
 [workspace.package]
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
 rust-version = "1.96"
 license = "MIT"
@@ -14,48 +14,48 @@ repository = "https://github.com/kevinelliott/alouette"
 authors = ["Kevin Elliott and Alouette contributors"]
 
 [workspace.dependencies]
-alouette-core = { path = "crates/alouette-core", version = "0.1.0" }
-alouette-store = { path = "crates/alouette-store", version = "0.1.0" }
-alouette-ui = { path = "crates/alouette-ui", version = "0.1.0" }
-alouette-net = { path = "crates/alouette-net", version = "0.1.0" }
-alouette-nostalgia = { path = "crates/alouette-nostalgia", version = "0.1.0" }
-mod-demo = { path = "crates/mod-demo", version = "0.1.0" }
-mod-burrow = { path = "crates/mod-burrow", version = "0.1.0" }
-proto-gopher = { path = "crates/proto-gopher", version = "0.1.0" }
-proto-gemini = { path = "crates/proto-gemini", version = "0.1.0" }
-proto-finger = { path = "crates/proto-finger", version = "0.1.0" }
-proto-whois = { path = "crates/proto-whois", version = "0.1.0" }
-proto-dict = { path = "crates/proto-dict", version = "0.1.0" }
-alouette-lookup = { path = "crates/alouette-lookup", version = "0.1.0" }
-mod-nettools = { path = "crates/mod-nettools", version = "0.1.0" }
-mod-inquire = { path = "crates/mod-inquire", version = "0.1.0" }
-alouette-term = { path = "crates/alouette-term", version = "0.1.0" }
-proto-telnet = { path = "crates/proto-telnet", version = "0.1.0" }
-proto-ftp = { path = "crates/proto-ftp", version = "0.1.0" }
-proto-imap = { path = "crates/proto-imap", version = "0.1.0" }
-alouette-feeds = { path = "crates/alouette-feeds", version = "0.1.0" }
-alouette-html = { path = "crates/alouette-html", version = "0.1.0" }
-alouette-pim = { path = "crates/alouette-pim", version = "0.1.0" }
-mod-contacts = { path = "crates/mod-contacts", version = "0.1.0" }
-mod-calendar = { path = "crates/mod-calendar", version = "0.1.0" }
-proto-irc = { path = "crates/proto-irc", version = "0.1.0" }
-alouette-matrix = { path = "crates/alouette-matrix", version = "0.1.0" }
-mod-chat = { path = "crates/mod-chat", version = "0.1.0" }
-alouette-ai = { path = "crates/alouette-ai", version = "0.1.0" }
-mod-assistant = { path = "crates/mod-assistant", version = "0.1.0" }
-alouette-serve = { path = "crates/alouette-serve", version = "0.1.0" }
+alouette-core = { path = "crates/alouette-core", version = "1.0.0" }
+alouette-store = { path = "crates/alouette-store", version = "1.0.0" }
+alouette-ui = { path = "crates/alouette-ui", version = "1.0.0" }
+alouette-net = { path = "crates/alouette-net", version = "1.0.0" }
+alouette-nostalgia = { path = "crates/alouette-nostalgia", version = "1.0.0" }
+mod-demo = { package = "alouette-mod-demo", path = "crates/mod-demo", version = "1.0.0" }
+mod-burrow = { package = "alouette-mod-burrow", path = "crates/mod-burrow", version = "1.0.0" }
+proto-gopher = { package = "alouette-proto-gopher", path = "crates/proto-gopher", version = "1.0.0" }
+proto-gemini = { package = "alouette-proto-gemini", path = "crates/proto-gemini", version = "1.0.0" }
+proto-finger = { package = "alouette-proto-finger", path = "crates/proto-finger", version = "1.0.0" }
+proto-whois = { package = "alouette-proto-whois", path = "crates/proto-whois", version = "1.0.0" }
+proto-dict = { package = "alouette-proto-dict", path = "crates/proto-dict", version = "1.0.0" }
+alouette-lookup = { path = "crates/alouette-lookup", version = "1.0.0" }
+mod-nettools = { package = "alouette-mod-nettools", path = "crates/mod-nettools", version = "1.0.0" }
+mod-inquire = { package = "alouette-mod-inquire", path = "crates/mod-inquire", version = "1.0.0" }
+alouette-term = { path = "crates/alouette-term", version = "1.0.0" }
+proto-telnet = { package = "alouette-proto-telnet", path = "crates/proto-telnet", version = "1.0.0" }
+proto-ftp = { package = "alouette-proto-ftp", path = "crates/proto-ftp", version = "1.0.0" }
+proto-imap = { package = "alouette-proto-imap", path = "crates/proto-imap", version = "1.0.0" }
+alouette-feeds = { path = "crates/alouette-feeds", version = "1.0.0" }
+alouette-html = { path = "crates/alouette-html", version = "1.0.0" }
+alouette-pim = { path = "crates/alouette-pim", version = "1.0.0" }
+mod-contacts = { package = "alouette-mod-contacts", path = "crates/mod-contacts", version = "1.0.0" }
+mod-calendar = { package = "alouette-mod-calendar", path = "crates/mod-calendar", version = "1.0.0" }
+proto-irc = { package = "alouette-proto-irc", path = "crates/proto-irc", version = "1.0.0" }
+alouette-matrix = { path = "crates/alouette-matrix", version = "1.0.0" }
+mod-chat = { package = "alouette-mod-chat", path = "crates/mod-chat", version = "1.0.0" }
+alouette-ai = { path = "crates/alouette-ai", version = "1.0.0" }
+mod-assistant = { package = "alouette-mod-assistant", path = "crates/mod-assistant", version = "1.0.0" }
+alouette-serve = { path = "crates/alouette-serve", version = "1.0.0" }
 
-proto-nntp = { path = "crates/proto-nntp", version = "0.1.0" }
-proto-smtp = { path = "crates/proto-smtp", version = "0.1.0" }
-alouette-vfs = { path = "crates/alouette-vfs", version = "0.1.0" }
-alouette-mail = { path = "crates/alouette-mail", version = "0.1.0" }
-alouette-ssh = { path = "crates/alouette-ssh", version = "0.1.0" }
-mod-terminal = { path = "crates/mod-terminal", version = "0.1.0" }
-mod-files = { path = "crates/mod-files", version = "0.1.0" }
-mod-news = { path = "crates/mod-news", version = "0.1.0" }
-mod-social = { path = "crates/mod-social", version = "0.1.0" }
-mod-web = { path = "crates/mod-web", version = "0.1.0" }
-mod-mail = { path = "crates/mod-mail", version = "0.1.0" }
+proto-nntp = { package = "alouette-proto-nntp", path = "crates/proto-nntp", version = "1.0.0" }
+proto-smtp = { package = "alouette-proto-smtp", path = "crates/proto-smtp", version = "1.0.0" }
+alouette-vfs = { path = "crates/alouette-vfs", version = "1.0.0" }
+alouette-mail = { path = "crates/alouette-mail", version = "1.0.0" }
+alouette-ssh = { path = "crates/alouette-ssh", version = "1.0.0" }
+mod-terminal = { package = "alouette-mod-terminal", path = "crates/mod-terminal", version = "1.0.0" }
+mod-files = { package = "alouette-mod-files", path = "crates/mod-files", version = "1.0.0" }
+mod-news = { package = "alouette-mod-news", path = "crates/mod-news", version = "1.0.0" }
+mod-social = { package = "alouette-mod-social", path = "crates/mod-social", version = "1.0.0" }
+mod-web = { package = "alouette-mod-web", path = "crates/mod-web", version = "1.0.0" }
+mod-mail = { package = "alouette-mod-mail", path = "crates/mod-mail", version = "1.0.0" }
 serde_json = "1"
 x509-parser = "0.18"
 surge-ping = "0.9"
@@ -70,7 +70,7 @@ insta = "1.49"
 nucleo-matcher = "0.3"
 notify = "8"
 ratatui = { version = "0.30", features = ["unstable-rendered-line-info"] }
-rusqlite = { version = "0.42", features = ["bundled"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 thiserror = "2"
 time = { version = "0.3", features = ["formatting", "local-offset", "macros"] }
@@ -107,8 +107,3 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
-
-# matrix-sdk-sqlite 0.19 pins rusqlite 0.40, whose bundled SQLite has RUSTSEC-2026-0459.
-# This copy differs only in asking for rusqlite 0.42; drop it when upstream catches up.
-[patch.crates-io]
-matrix-sdk-sqlite = { path = "third_party/matrix-sdk-sqlite" }

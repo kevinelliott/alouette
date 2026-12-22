@@ -1,0 +1,27 @@
+{
+    "version": "@VERSION@",
+    "description": "Modern internet suite for the terminal, in the spirit of Minuet",
+    "homepage": "https://github.com/kevinelliott/alouette",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/kevinelliott/alouette/releases/download/v@VERSION@/alouette-v@VERSION@-x86_64-pc-windows-msvc.zip",
+            "hash": "@SHA_x86_64-pc-windows-msvc@",
+            "extract_dir": "alouette-v@VERSION@-x86_64-pc-windows-msvc"
+        }
+    },
+    "bin": "alouette.exe",
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/kevinelliott/alouette/releases/download/v$version/alouette-v$version-x86_64-pc-windows-msvc.zip",
+                "extract_dir": "alouette-v$version-x86_64-pc-windows-msvc"
+            }
+        },
+        "hash": {
+            "url": "https://github.com/kevinelliott/alouette/releases/download/v$version/SHA256SUMS",
+            "regex": "$sha256\\s+$basename"
+        }
+    }
+}

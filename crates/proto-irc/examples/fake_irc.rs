@@ -1,4 +1,4 @@
-//! Run the test IRC server for live checks: `cargo run -p proto-irc --features test-server --example fake_irc`.
+//! Run the test IRC server for live checks: `cargo run -p alouette-proto-irc --features test-server --example fake_irc`.
 #[tokio::main(flavor = "current_thread")]
 async fn main() {
     let (port, _state) = proto_irc::testserver::start().await;

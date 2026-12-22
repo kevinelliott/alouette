@@ -1,5 +1,5 @@
 [package]
-name = "proto-whois"
+name = "alouette-proto-whois"
 description = "Async whois protocol client for Alouette, usable on its own"
 version.workspace = true
 edition.workspace = true
@@ -8,6 +8,9 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 keywords = ["whois", "client", "async"]
+
+[lib]
+name = "proto_whois"
 
 [dependencies]
 thiserror.workspace = true

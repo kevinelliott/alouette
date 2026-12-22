@@ -1,6 +1,6 @@
 //! An in-memory news server for trying the News window by hand.
 //!
-//! `cargo run -p proto-nntp --example fake_news` prints the address; open
+//! `cargo run -p alouette-proto-nntp --example fake_news` prints the address; open
 //! `nntp://127.0.0.1:<port>/` in Alouette.
 
 #[tokio::main(flavor = "current_thread")]

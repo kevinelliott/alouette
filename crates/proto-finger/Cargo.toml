@@ -1,5 +1,5 @@
 [package]
-name = "proto-finger"
+name = "alouette-proto-finger"
 description = "Async finger protocol client for Alouette, usable on its own"
 version.workspace = true
 edition.workspace = true
@@ -8,6 +8,9 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 keywords = ["finger", "smallweb", "client", "async"]
+
+[lib]
+name = "proto_finger"
 
 [dependencies]
 thiserror.workspace = true

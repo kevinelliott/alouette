@@ -1,5 +1,5 @@
 [package]
-name = "proto-telnet"
+name = "alouette-proto-telnet"
 description = "Telnet option negotiation (RFC 854/855, NAWS, TTYPE) as a pure state machine"
 version.workspace = true
 edition.workspace = true
@@ -8,5 +8,8 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 keywords = ["telnet", "terminal", "protocol"]
+
+[lib]
+name = "proto_telnet"
 
 [dependencies]
