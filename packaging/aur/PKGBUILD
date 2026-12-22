@@ -1,0 +1,37 @@
+# Maintainer: Kevin Elliott
+pkgname=alouette
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Modern internet suite for the terminal, in the spirit of Minuet'
+arch=('x86_64' 'aarch64')
+url='https://github.com/kevinelliott/alouette'
+license=('MIT')
+depends=('gcc-libs' 'glibc')
+makedepends=('cargo' 'cmake' 'clang' 'perl')
+optdepends=('pipewire-audio: nostalgia sounds (pw-play)' 'alsa-utils: nostalgia sounds (aplay)')
+source=("$url/releases/download/v$pkgver/alouette-v$pkgver-source.tar.gz")
+sha256sums=('@SHA_source@')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+  cargo build --frozen --profile dist -p alouette
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  target/dist/alouette --dump-screen 80x25 about:welcome > /dev/null
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 target/dist/alouette "$pkgdir/usr/bin/alouette"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

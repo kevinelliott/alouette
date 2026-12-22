@@ -1,0 +1,139 @@
+# Fuzz targets for the protocol parsers. Run with cargo-fuzz (nightly):
+#   cargo +nightly fuzz run gopher_menu
+[package]
+name = "alouette-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+proto-gopher = { package = "alouette-proto-gopher", path = "../crates/proto-gopher" }
+proto-gemini = { package = "alouette-proto-gemini", path = "../crates/proto-gemini" }
+proto-finger = { package = "alouette-proto-finger", path = "../crates/proto-finger" }
+proto-whois = { package = "alouette-proto-whois", path = "../crates/proto-whois" }
+alouette-lookup = { path = "../crates/alouette-lookup" }
+proto-imap = { package = "alouette-proto-imap", path = "../crates/proto-imap" }
+proto-irc = { package = "alouette-proto-irc", path = "../crates/proto-irc" }
+proto-nntp = { package = "alouette-proto-nntp", path = "../crates/proto-nntp" }
+proto-ftp = { package = "alouette-proto-ftp", path = "../crates/proto-ftp" }
+proto-telnet = { package = "alouette-proto-telnet", path = "../crates/proto-telnet" }
+alouette-html = { path = "../crates/alouette-html" }
+alouette-feeds = { path = "../crates/alouette-feeds" }
+alouette-mail = { path = "../crates/alouette-mail" }
+alouette-pim = { path = "../crates/alouette-pim" }
+alouette-serve = { path = "../crates/alouette-serve" }
+
+# Keep this out of the main workspace.
+[workspace]
+
+[[bin]]
+name = "gopher_menu"
+path = "fuzz_targets/gopher_menu.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "gopher_url"
+path = "fuzz_targets/gopher_url.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "gemtext"
+path = "fuzz_targets/gemtext.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "gemini_header"
+path = "fuzz_targets/gemini_header.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "finger_query"
+path = "fuzz_targets/finger_query.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "whois_answer"
+path = "fuzz_targets/whois_answer.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "inquire_query"
+path = "fuzz_targets/inquire_query.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "imap_response"
+path = "fuzz_targets/imap_response.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "irc_message"
+path = "fuzz_targets/irc_message.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "nntp_overview"
+path = "fuzz_targets/nntp_overview.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "ftp_listing"
+path = "fuzz_targets/ftp_listing.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "telnet_stream"
+path = "fuzz_targets/telnet_stream.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "html_page"
+path = "fuzz_targets/html_page.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "feed"
+path = "fuzz_targets/feed.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "mime_message"
+path = "fuzz_targets/mime_message.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "icalendar"
+path = "fuzz_targets/icalendar.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "vcard"
+path = "fuzz_targets/vcard.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "serve_input"
+path = "fuzz_targets/serve_input.rs"
+test = false
+doc = false
