@@ -70,6 +70,8 @@ jobs:
         run: |
           mkdir dist && cd dist
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'alouette-*'
+          # A rebuild finds the previous run's packaging archive too; it is made again below.
+          rm -f alouette-*-packaging.tar.gz
           git -C .. archive --format=tar.gz --prefix="alouette-${TAG#v}/" \
             -o "$PWD/alouette-${TAG}-source.tar.gz" "$TAG"
           sha256sum alouette-* > SHA256SUMS
