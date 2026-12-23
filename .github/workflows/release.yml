@@ -3,9 +3,18 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # Rebuild an existing release's files from its tag, with this workflow file.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build, such as v1.0.0"
+        required: true
 
 permissions:
   contents: write
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   build:
@@ -16,11 +25,13 @@ jobs:
           - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
           - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu }
           - { os: macos-latest, target: aarch64-apple-darwin }
-          - { os: macos-13, target: x86_64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
           - { os: windows-latest, target: x86_64-pc-windows-msvc }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -28,7 +39,7 @@ jobs:
       - name: Package
         shell: bash
         run: |
-          name=alouette-${GITHUB_REF_NAME}-${{ matrix.target }}
+          name=alouette-${TAG}-${{ matrix.target }}
           mkdir "$name"
           cp README.md LICENSE "$name/"
           if [ -f target/${{ matrix.target }}/dist/alouette.exe ]; then
@@ -40,6 +51,7 @@ jobs:
           fi
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.TAG }}
           files: alouette-*.*
 
   packaging:
@@ -51,26 +63,32 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+          fetch-depth: 0
       - name: Checksums
         run: |
           mkdir dist && cd dist
-          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern 'alouette-*'
-          git -C .. archive --format=tar.gz --prefix="alouette-${GITHUB_REF_NAME#v}/" \
-            -o "$PWD/alouette-${GITHUB_REF_NAME}-source.tar.gz" "$GITHUB_REF_NAME"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'alouette-*'
+          git -C .. archive --format=tar.gz --prefix="alouette-${TAG#v}/" \
+            -o "$PWD/alouette-${TAG}-source.tar.gz" "$TAG"
           sha256sum alouette-* > SHA256SUMS
           cat SHA256SUMS
       - name: Render packaging
         run: |
-          python3 scripts/render-packaging.py "$GITHUB_REF_NAME" dist/SHA256SUMS dist/packaging
-          tar czf "dist/alouette-${GITHUB_REF_NAME}-packaging.tar.gz" -C dist packaging
+          python3 scripts/render-packaging.py "$TAG" dist/SHA256SUMS dist/packaging
+          tar czf "dist/alouette-${TAG}-packaging.tar.gz" -C dist packaging
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.TAG }}
           files: |
             dist/SHA256SUMS
             dist/alouette-*-source.tar.gz
             dist/alouette-*-packaging.tar.gz
 
   image:
+    # Only on a tag push: a rebuild leaves the published image alone.
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read
