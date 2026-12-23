@@ -35,6 +35,10 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    env:
+      # RUSTFLAGS replaces .cargo/config.toml's rustflags, so repeat the static C runtime
+      # that release builds use on Windows.
+      RUSTFLAGS: ${{ matrix.os == 'windows-latest' && '-D warnings -C target-feature=+crt-static' || '-D warnings' }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -44,6 +48,13 @@ jobs:
         run: cargo run -q -- --dump-screen 100x30 about:welcome demo:jobs
         env:
           ALOUETTE_HOME: ${{ runner.temp }}/alouette-home
+      - name: No Visual C++ runtime DLL needed
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          if (Select-String -Path target/debug/alouette.exe -Pattern 'VCRUNTIME140' -SimpleMatch -Quiet) {
+            Write-Error "alouette.exe imports VCRUNTIME140.dll"; exit 1
+          }
 
   msrv:
     runs-on: ubuntu-latest
