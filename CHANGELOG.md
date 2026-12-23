@@ -3,6 +3,12 @@
 Alouette follows [Semantic Versioning](https://semver.org/). Changes are listed newest
 first.
 
+## Unreleased
+
+- Windows: the C runtime is linked statically, so `alouette.exe` no longer needs the
+  Visual C++ Redistributable (`VCRUNTIME140.dll`).
+- `scripts/publish-crates.sh`: the dry run works before any crate is on crates.io.
+
 ## 1.0.0
 
 The first release. A modern internet suite for the terminal, in the spirit of Minuet.
