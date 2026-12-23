@@ -3,7 +3,7 @@
 Alouette follows [Semantic Versioning](https://semver.org/). Changes are listed newest
 first.
 
-## Unreleased
+## 1.0.1
 
 - Windows: the C runtime is linked statically, so `alouette.exe` no longer needs the
   Visual C++ Redistributable (`VCRUNTIME140.dll`).

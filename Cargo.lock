@@ -89,7 +89,7 @@ checksum = "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923"
 
 [[package]]
 name = "alouette"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-feeds",
@@ -142,7 +142,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-ai"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-ai",
  "alouette-core",
@@ -155,7 +155,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-core"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "directories",
  "notify",
@@ -170,7 +170,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-feeds"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "quick-xml",
  "serde",
@@ -181,7 +181,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-html"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "html5ever 0.40.1",
  "markup5ever_rcdom",
@@ -191,7 +191,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-lookup"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-feeds",
@@ -212,7 +212,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-mail"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-html",
@@ -232,7 +232,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-matrix"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-matrix",
@@ -249,7 +249,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-mod-assistant"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-ai",
  "alouette-core",
@@ -262,7 +262,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-mod-burrow"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-net",
@@ -281,7 +281,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-mod-calendar"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-mod-contacts",
@@ -298,7 +298,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-mod-chat"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-matrix",
@@ -316,7 +316,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-mod-contacts"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-net",
@@ -331,7 +331,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-mod-demo"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-ui",
@@ -343,7 +343,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-mod-files"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-mod-terminal",
@@ -360,7 +360,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-mod-inquire"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-lookup",
@@ -375,7 +375,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-mod-mail"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-mail",
@@ -397,7 +397,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-mod-nettools"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-lookup",
@@ -415,7 +415,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-mod-news"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-feeds",
@@ -437,7 +437,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-mod-social"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-html",
@@ -456,7 +456,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-mod-terminal"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-net",
@@ -474,7 +474,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-mod-web"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-html",
@@ -492,7 +492,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-net"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "brotli",
@@ -518,11 +518,11 @@ dependencies = [
 
 [[package]]
 name = "alouette-nostalgia"
-version = "1.0.0"
+version = "1.0.1"
 
 [[package]]
 name = "alouette-pim"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-net",
@@ -536,7 +536,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-proto-dict"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "thiserror 2.0.21",
  "tokio",
@@ -544,7 +544,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-proto-finger"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "thiserror 2.0.21",
  "tokio",
@@ -553,7 +553,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-proto-ftp"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "thiserror 2.0.21",
  "tokio",
@@ -561,7 +561,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-proto-gemini"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "thiserror 2.0.21",
  "tokio",
@@ -570,7 +570,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-proto-gopher"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "thiserror 2.0.21",
  "tokio",
@@ -579,7 +579,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-proto-imap"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-proto-imap",
  "base64 0.22.1",
@@ -589,7 +589,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-proto-irc"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-proto-irc",
  "base64 0.22.1",
@@ -599,7 +599,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-proto-nntp"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-proto-nntp",
  "thiserror 2.0.21",
@@ -608,7 +608,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-proto-smtp"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-proto-smtp",
  "base64 0.22.1",
@@ -618,11 +618,11 @@ dependencies = [
 
 [[package]]
 name = "alouette-proto-telnet"
-version = "1.0.0"
+version = "1.0.1"
 
 [[package]]
 name = "alouette-proto-whois"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "thiserror 2.0.21",
  "tokio",
@@ -630,7 +630,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-serve"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-net",
@@ -652,7 +652,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-ssh"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-net",
@@ -666,7 +666,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-store"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "keyring",
  "rusqlite",
@@ -677,7 +677,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-term"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-net",
@@ -693,7 +693,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-ui"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-net",
@@ -716,7 +716,7 @@ dependencies = [
 
 [[package]]
 name = "alouette-vfs"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "alouette-core",
  "alouette-net",
